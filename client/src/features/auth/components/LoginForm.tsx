@@ -15,15 +15,13 @@ export function LoginForm() {
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
-  const {login} = useAuth()
-  if(login) return
+  
   const handleSubmit = async(e:any) => {
     e.preventDefault()
     setError(null)
     try{
 
       const res = await axios.post(`http://localhost:4000/api/users/login`, {username})
-      login(res.data.username)
 
       if(res.status !== 200){
         throw new Error("Wrong username or password")
