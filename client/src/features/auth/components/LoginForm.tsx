@@ -3,7 +3,7 @@ import styles from "./LoginForm.module.css";
 import axios from "axios";
 import { useAuth } from "../context/AuthContext";
 
-export function LoginForm() {
+export function LoginForm({onSuccess}: {onSuccess: () => void;}) {
   // 🔴 Todo: implement login logic.
   // 1. handle the form submission and validation logic. 
   //    - username: admin, alice, bob, carol, or dave
@@ -15,14 +15,15 @@ export function LoginForm() {
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
-  
+  const {login} = useAuth()
   const handleSubmit = async(e:any) => {
     e.preventDefault()
     setError(null)
     try{
 
       const res = await axios.post(`http://localhost:4000/api/users/login`, {username})
-
+      login(res.data.data)
+      onSuccess()
       if(res.status !== 200){
         throw new Error("Wrong username or password")
       }

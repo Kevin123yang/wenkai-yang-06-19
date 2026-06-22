@@ -107,7 +107,46 @@ export class TicketService {
   // }
   async updateTicketStatus(id: number, newStatus: TicketStatus) {
     const ticket = await this.repository.findById(id);
-    if (!ticket) throw new NotFoundError("Update Ticket status ID not found");
+
+  if (!ticket) {
+    throw new NotFoundError("Ticket not found");
+  }
+
+  const isValid = this.isValidStatusTransition(
+    ticket.status as TicketStatus,
+    newStatus
+  );
+
+  if (!isValid) {
+    throw new NotFoundError("Invalid status transition");
+  }
+
+  const timestamps: {
+    resolvedAt?: Date;
+    closedAt?: Date;
+  } = {};
+
+  if (newStatus === "resolved") {
+    timestamps.resolvedAt = new Date();
+  }
+
+  if (newStatus === "closed") {
+    timestamps.closedAt = new Date();
+  }
+
+  const updatedTicket = await this.repository.updateStatus(
+    id,
+    newStatus,
+    timestamps
+  );
+
+  return {
+    success: true,
+    data: updatedTicket,
+    message: "Ticket status updated successfully",
+  };
+  
+  
   }
 
   // 🔴 Todo: Check if ticket exists
